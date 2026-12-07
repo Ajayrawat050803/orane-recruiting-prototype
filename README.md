@@ -2,7 +2,7 @@
 
 A simulated, SuccessFactors-style recruiting application built for the MBA course *Entrepreneurship and Innovation* (DBS Global University, Semester III, Section F, DBS-PC-ET-701-T).
 
-**Student:** [Ajay Singh Rawat] · **Roll No:** 0251MBA182
+**Student:** Ajay Singh Rawat · **Roll No:** 0251MBA182
 
 > This is a learning prototype that imitates the workflow of SAP SuccessFactors Recruiting. It is **not** SAP software, and it uses **synthetic data only**.
 
