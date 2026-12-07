@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orane Recruiting – SuccessFactors-style Prototype</title>
+<style>
+:root{--bg:#f3f6f9;--card:#fff;--tx:#1d2d3e;--mu:#5b6b7b;--br:#d5dde5;--pr:#0a6ed1;--hd:#354a5f;--ok:#107e3e;--er:#bb0000;--wa:#e9730c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12181f;--card:#1c242d;--tx:#e6ecf2;--mu:#9aabbb;--br:#33404d;--pr:#4aa3ff;--hd:#0d1319;--ok:#4cc27a;--er:#ff6b6b;--wa:#ffa24d}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--hd);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;flex:1}header small{opacity:.75}
+nav{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--br);background:var(--card);overflow-x:auto}
+nav button{border:0;background:none;color:var(--mu);padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pr);border-color:var(--pr);font-weight:600}
+main{padding:16px;max-width:1100px;margin:auto}
+.card{background:var(--card);border:1px solid var(--br);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--br);border-radius:8px;padding:12px}.kpi b{font-size:24px;display:block}.kpi span{color:var(--mu);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:3px}
+input,select{font:inherit;padding:7px;border:1px solid var(--br);border-radius:6px;background:var(--bg);color:var(--tx)}
+button.b{background:var(--pr);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}
+button.s{background:none;border:1px solid var(--br);color:var(--tx);border-radius:6px;padding:4px 8px;cursor:pointer;font:inherit;font-size:12px}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--br)}th{font-size:12px;color:var(--mu)}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;background:var(--bg);border:1px solid var(--br)}
+.Hired{color:var(--ok)}.Rejected{color:var(--er)}.Offer{color:var(--wa)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bar i{display:block;height:20px;background:var(--pr);border-radius:4px;min-width:2px}.bar span{width:90px;font-size:12px}
+#msg{position:sticky;top:0;z-index:5;padding:8px 12px;border-radius:6px;margin-bottom:12px;display:none;background:var(--ok);color:#fff}
+#msg.err{background:var(--er)}
+.t-ok{color:var(--ok);font-weight:600}.t-no{color:var(--er);font-weight:600}
+</style></head><body>
+<header><h1>Orane Talent Hub <small>· Recruiting module (simulated, SuccessFactors-style)</small></h1><small>Synthetic data · Educational prototype</small></header>
+<nav id="nav"></nav>
+<main><div id="msg"></div><div id="view"></div></main>
+<script>
+const ST=['Applied','Screening','Interview','Offer','Hired'];
+const SRC=['LinkedIn','Referral','Naukri','Campus','Website'];
+let reqs=[
+{id:'REQ-101',title:'Business Development Executive',dept:'Sales',loc:'Noida',open:true},
+{id:'REQ-102',title:'Corporate Trainer – SAP FICO',dept:'Training',loc:'Delhi',open:true},
+{id:'REQ-103',title:'HR Operations Analyst',dept:'HR',loc:'Noida',open:true},
+{id:'REQ-104',title:'Digital Marketing Specialist',dept:'Marketing',loc:'Gurugram',open:true}];
+const nm=['Aarav Sharma','Priya Singh','Rohan Verma','Ananya Gupta','Vikram Rao','Neha Joshi','Karan Mehta','Sneha Nair','Arjun Reddy','Pooja Iyer','Rahul Das','Isha Kapoor','Manish Yadav','Divya Menon','Sahil Khan','Kavya Bhat','Nikhil Jain','Riya Bose','Aditya Patil','Tanvi Shah'];
+let cands=nm.map((n,i)=>({id:'C-'+(1001+i),name:n,req:reqs[i%4].id,src:SRC[(i*3)%5],stage:ST[Math.min(i%6,4)],score:null,date:'',offer:null,applied:new Date(2026,10,1+i%20)}));
+cands.forEach((c,i)=>{if(i%6>=2){c.score=5+(i%5);c.date='2026-11-'+String(10+i).padStart(2,'0')}if(c.stage==='Offer'||c.stage==='Hired')c.offer=300000+i*25000;if(i%7===6)c.stage='Rejected'});
+let tab='req',filt='All';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rn=id=>(reqs.find(r=>r.id===id)||{}).title||id;
+function say(t,e){const m=$('#msg');m.textContent=t;m.className=e?'err':'';m.style.display='block';setTimeout(()=>m.style.display='none',3500)}
+const TABS={req:'Requisitions',cand:'Candidates',iv:'Interviews & Offers',rep:'Reports',test:'Test Cases'};
+function nav(){$('#nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';draw()">${v}</button>`).join('')}
+function draw(){nav();$('#view').innerHTML=({req:vReq,cand:vCand,iv:vIv,rep:vRep,test:vTest})[tab]()}
+function vReq(){return `<div class="card"><h2>F1 · Create Job Requisition</h2><div class="row">
+<label>Job title<input id="rt"></label><label>Department<select id="rd"><option>Sales</option><option>Training</option><option>HR</option><option>Marketing</option><option>IT</option></select></label>
+<label>Location<input id="rl" value="Noida"></label><button class="b" onclick="addReq()">Create requisition</button></div></div>
+<div class="card sc"><h2>Open requisitions</h2><table><tr><th>ID</th><th>Title</th><th>Dept</th><th>Location</th><th>Candidates</th><th>Status</th><th></th></tr>
+${reqs.map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${esc(r.dept)}</td><td>${esc(r.loc)}</td><td>${cands.filter(c=>c.req===r.id).length}</td><td>${r.open?'Open':'Closed'}</td><td><button class="s" onclick="toggleReq('${r.id}')">${r.open?'Close':'Reopen'}</button></td></tr>`).join('')}</table></div>`}
+function addReq(){const t=$('#rt').value.trim();if(!t)return say('Job title is required.',1);
+reqs.push({id:'REQ-'+(101+reqs.length),title:t,dept:$('#rd').value,loc:$('#rl').value.trim()||'Noida',open:true});say('Requisition created.');draw()}
+function toggleReq(id){const r=reqs.find(x=>x.id===id);r.open=!r.open;draw()}
+function vCand(){const list=cands.filter(c=>filt==='All'||c.stage===filt);
+return `<div class="card"><h2>F2 · Add Candidate</h2><div class="row"><label>Name<input id="cn"></label>
+<label>Requisition<select id="cr">${reqs.filter(r=>r.open).map(r=>`<option value="${r.id}">${r.id} – ${esc(r.title)}</option>`).join('')}</select></label>
+<label>Source<select id="cs">${SRC.map(s=>`<option>${s}</option>`).join('')}</select></label><button class="b" onclick="addCand()">Add candidate</button></div></div>
+<div class="card sc"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">F3 · Candidate pipeline (${list.length})</h2>
+<label>Filter<select onchange="filt=this.value;draw()">${['All',...ST,'Rejected'].map(s=>`<option ${s===filt?'selected':''}>${s}</option>`).join('')}</select></label></div>
+<table><tr><th>ID</th><th>Name</th><th>Requisition</th><th>Source</th><th>Stage</th><th>Action</th></tr>
+${list.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(rn(c.req))}</td><td>${c.src}</td><td><span class="tag ${c.stage}">${c.stage}</span></td><td>
+${ST.includes(c.stage)&&c.stage!=='Hired'?`<button class="s" onclick="adv('${c.id}')">Advance ▶</button> <button class="s" onclick="rej('${c.id}')">Reject</button>`:'—'}</td></tr>`).join('')}</table></div>`}
+function addCand(){const n=$('#cn').value.trim();if(!n)return say('Candidate name is required.',1);if(!$('#cr').value)return say('No open requisition available.',1);
+cands.push({id:'C-'+(1001+cands.length),name:n,req:$('#cr').value,src:$('#cs').value,stage:'Applied',score:null,date:'',offer:null,applied:new Date()});say('Candidate added at Applied stage.');draw()}
+function adv(id){const c=cands.find(x=>x.id===id),i=ST.indexOf(c.stage);
+if(c.stage==='Interview'&&c.score==null)return say('Rule: record an interview score before moving to Offer (Interviews & Offers tab).',1);
+if(c.stage==='Offer'&&!c.offer)return say('Rule: generate an offer before marking Hired.',1);
+c.stage=ST[i+1];if(c.stage==='Hired'){c.hired=new Date()}say(c.name+' moved to '+c.stage+'.');draw()}
+function rej(id){cands.find(x=>x.id===id).stage='Rejected';say('Candidate rejected.');draw()}
+function vIv(){const iv=cands.filter(c=>c.stage==='Interview'),of=cands.filter(c=>c.stage==='Offer');
+return `<div class="card sc"><h2>F4 · Schedule interview & record score (stage: Interview)</h2><table><tr><th>Candidate</th><th>Date</th><th>Score (1-10)</th><th></th></tr>
+${iv.map(c=>`<tr><td>${esc(c.name)}</td><td><input type="date" id="d${c.id}" value="${c.date}"></td><td><input type="number" min="1" max="10" id="s${c.id}" value="${c.score??''}" style="width:70px"></td><td><button class="s" onclick="saveIv('${c.id}')">Save</button></td></tr>`).join('')||'<tr><td colspan="4">No candidates in Interview stage.</td></tr>'}</table></div>
+<div class="card sc"><h2>F5 · Generate offer (stage: Offer)</h2><table><tr><th>Candidate</th><th>Requisition</th><th>Annual CTC (₹)</th><th></th></tr>
+${of.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(rn(c.req))}</td><td><input type="number" id="o${c.id}" value="${c.offer??''}" style="width:130px"></td><td><button class="s" onclick="saveOf('${c.id}')">Generate offer</button></td></tr>`).join('')||'<tr><td colspan="4">No candidates in Offer stage.</td></tr>'}</table></div>`}
+function saveIv(id){const c=cands.find(x=>x.id===id),s=+$('#s'+id).value,d=$('#d'+id).value;
+if(!d)return say('Interview date is required.',1);if(!(s>=1&&s<=10))return say('Score must be between 1 and 10.',1);c.score=s;c.date=d;say('Interview saved for '+c.name+'.');draw()}
+function saveOf(id){const c=cands.find(x=>x.id===id),v=+$('#o'+id).value;if(!(v>0))return say('Enter a valid CTC.',1);c.offer=v;say('Offer letter generated for '+c.name+': ₹'+v.toLocaleString('en-IN'));draw()}
+function vRep(){const cnt=s=>cands.filter(c=>c.stage===s).length,
+reach=i=>cands.filter(c=>ST.indexOf(c.stage)>=i).length,tot=cands.length;
+const hired=cands.filter(c=>c.stage==='Hired'),sc=cands.filter(c=>c.score!=null);
+const avg=sc.length?(sc.reduce((a,c)=>a+c.score,0)/sc.length).toFixed(1):'–';
+const mx=Math.max(1,...ST.map((s,i)=>reach(i)));
+return `<div class="grid"><div class="kpi"><b>${tot}</b><span>Total candidates</span></div><div class="kpi"><b>${hired.length}</b><span>Hired</span></div>
+<div class="kpi"><b>${cnt('Rejected')}</b><span>Rejected</span></div><div class="kpi"><b>${tot?Math.round(hired.length/tot*100):0}%</b><span>Overall conversion</span></div><div class="kpi"><b>${avg}</b><span>Avg interview score</span></div></div>
+<div class="card"><h2>Report 1 · Recruitment funnel (candidates reaching each stage)</h2>${ST.map((s,i)=>`<div class="bar"><span>${s}</span><i style="width:${reach(i)/mx*70}%"></i><b>${reach(i)}</b></div>`).join('')}
+<p style="color:var(--mu);margin:8px 0 0">Use: shows where candidates drop off so a manager can fix the weakest stage.</p></div>
+<div class="card sc"><h2>Report 2 · Source effectiveness &amp; requisition status</h2><table><tr><th>Source</th><th>Candidates</th><th>Hired</th><th>Hire rate</th></tr>
+${SRC.map(s=>{const a=cands.filter(c=>c.src===s),h=a.filter(c=>c.stage==='Hired').length;return `<tr><td>${s}</td><td>${a.length}</td><td>${h}</td><td>${a.length?Math.round(h/a.length*100):0}%</td></tr>`}).join('')}</table>
+<table style="margin-top:12px"><tr><th>Requisition</th><th>Candidates</th><th>Active</th><th>Hired</th></tr>
+${reqs.map(r=>{const a=cands.filter(c=>c.req===r.id);return `<tr><td>${esc(r.title)}</td><td>${a.length}</td><td>${a.filter(c=>c.stage!=='Rejected'&&c.stage!=='Hired').length}</td><td>${a.filter(c=>c.stage==='Hired').length}</td></tr>`}).join('')}</table></div>`}
+function runTests(){const bk=JSON.stringify(cands),R=[];
+const T=(n,e,f)=>{let a;try{a=f()}catch(x){a='Error'}R.push([n,e,a,a===e])};
+T('TC1: Add candidate with blank name','Rejected (error shown)',()=>{$('#cn')||(tab='cand',draw());$('#cn').value='';const n=cands.length;addCand();return cands.length===n?'Rejected (error shown)':'Added'});
+T('TC2: Advance from Interview without score','Blocked',()=>{const c={id:'T-1',name:'Test',req:'REQ-101',src:'Website',stage:'Interview',score:null};cands.push(c);adv('T-1');const r=c.stage==='Interview'?'Blocked':'Allowed';cands.pop();return r});
+T('TC3: Valid candidate moves Applied → Screening','Screening',()=>{const c={id:'T-2',name:'Test',req:'REQ-101',src:'Website',stage:'Applied'};cands.push(c);adv('T-2');const r=c.stage;cands.pop();return r});
+cands=JSON.parse(bk).map(c=>({...c,applied:new Date(c.applied)}));return R}
+let TR=null;
+function vTest(){return `<div class="card sc"><h2>Test cases (run live against this prototype)</h2><button class="b" onclick="TR=runTests();tab='test';draw()">Run all tests</button>
+${TR?`<table style="margin-top:12px"><tr><th>Test case</th><th>Expected</th><th>Actual</th><th>Result</th></tr>${TR.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'t-ok':'t-no'}">${r[3]?'PASS':'FAIL'}</td></tr>`).join('')}</table>`:''}</div>`}
+draw();
+</script></body></html>
